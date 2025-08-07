@@ -1,0 +1,99 @@
+-- Haidz Fly GUI v2.0 by ChatGPT x Kiku
+-- Fly with direction + Speed control
+
+-- Create GUI
+local ScreenGui = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local ToggleButton = Instance.new("TextButton")
+local SpeedBox = Instance.new("TextBox")
+
+-- Parent GUI
+ScreenGui.Name = "HaidzFlyGUI"
+ScreenGui.Parent = game.CoreGui
+
+-- Frame Settings
+Frame.Size = UDim2.new(0, 200, 0, 150)
+Frame.Position = UDim2.new(0, 100, 0, 100)
+Frame.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+Frame.Parent = ScreenGui
+
+-- Title
+Title.Text = "Haidz Fly GUI"
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Parent = Frame
+
+-- Toggle Button
+ToggleButton.Text = "Toggle Fly"
+ToggleButton.Size = UDim2.new(1, -20, 0, 40)
+ToggleButton.Position = UDim2.new(0, 10, 0, 40)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(255, 100, 100)
+ToggleButton.TextColor3 = Color3.new(1,1,1)
+ToggleButton.Parent = Frame
+
+-- Speed TextBox
+SpeedBox.Text = "50"
+SpeedBox.Size = UDim2.new(1, -20, 0, 30)
+SpeedBox.Position = UDim2.new(0, 10, 0, 90)
+SpeedBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SpeedBox.TextColor3 = Color3.new(0,0,0)
+SpeedBox.PlaceholderText = "Tốc độ bay"
+SpeedBox.Parent = Frame
+
+-- Fly Logic
+local flying = false
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+local humanoid = char:WaitForChild("Humanoid")
+
+local bv = Instance.new("BodyVelocity")
+bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+bv.Velocity = Vector3.new(0, 0, 0)
+bv.P = 10000
+
+local direction = Vector3.new()
+local speed = 50
+
+UIS.InputBegan:Connect(function(input, gpe)
+	if gpe then return end
+	if input.KeyCode == Enum.KeyCode.W then direction = direction + Vector3.new(0, 0, -1) end
+	if input.KeyCode == Enum.KeyCode.S then direction = direction + Vector3.new(0, 0, 1) end
+	if input.KeyCode == Enum.KeyCode.A then direction = direction + Vector3.new(-1, 0, 0) end
+	if input.KeyCode == Enum.KeyCode.D then direction = direction + Vector3.new(1, 0, 0) end
+	if input.KeyCode == Enum.KeyCode.Space then direction = direction + Vector3.new(0, 1, 0) end
+	if input.KeyCode == Enum.KeyCode.LeftControl then direction = direction + Vector3.new(0, -1, 0) end
+end)
+
+UIS.InputEnded:Connect(function(input, gpe)
+	if gpe then return end
+	if input.KeyCode == Enum.KeyCode.W then direction = direction - Vector3.new(0, 0, -1) end
+	if input.KeyCode == Enum.KeyCode.S then direction = direction - Vector3.new(0, 0, 1) end
+	if input.KeyCode == Enum.KeyCode.A then direction = direction - Vector3.new(-1, 0, 0) end
+	if input.KeyCode == Enum.KeyCode.D then direction = direction - Vector3.new(1, 0, 0) end
+	if input.KeyCode == Enum.KeyCode.Space then direction = direction - Vector3.new(0, 1, 0) end
+	if input.KeyCode == Enum.KeyCode.LeftControl then direction = direction - Vector3.new(0, -1, 0) end
+end)
+
+ToggleButton.MouseButton1Click:Connect(function()
+	flying = not flying
+	if flying then
+		bv.Parent = hrp
+	else
+		bv.Parent = nil
+	end
+end)
+
+RunService.RenderStepped:Connect(function()
+	if flying then
+		local cam = workspace.CurrentCamera
+		local dir = (cam.CFrame:VectorToWorldSpace(direction)).Unit
+		local inputSpeed = tonumber(SpeedBox.Text)
+		if inputSpeed then speed = inputSpeed end
+		bv.Velocity = dir * speed
+	end
+end)
